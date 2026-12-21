@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}操作紀錄{% endblock %}
+{% block extra_css %}{% include 'activity/_style.html' %}{% endblock %}
+{% block content %}
+<div class="act-header">
+  <div>
+    <h1>操作紀錄（Activity Log）</h1>
+    <p class="act-subtitle">追蹤卡片與成員指派的每一個操作，可依類型、操作人與關鍵字篩選。</p>
+  </div>
+  <div class="act-actions">
+    <a class="btn btn-primary" href="{% url 'activity:log_create' %}">＋ 新增紀錄</a>
+    <a class="btn" href="{% url 'activity:index' %}">返回總覽</a>
+  </div>
+</div>
+
+{% include 'activity/_messages.html' %}
+
+<form class="filter-bar" method="get" action="{% url 'activity:log_list' %}">
+  <label class="filter-item">操作類型
+    <select class="field-input" name="action">
+      <option value="">全部</option>
+      {% for value, label in action_choices %}
+        <option value="{{ value }}" {% if action == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="filter-item">操作人
+    <select class="field-input" name="actor">
+      <option value="">全部</option>
+      {% for actor in actors %}
+        <option value="{{ actor.pk }}" {% if selected_actor_id == actor.pk %}selected{% endif %}>{{ actor.get_username }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="filter-item">搜尋
+    <input class="field-input" type="search" name="q" value="{{ q }}" placeholder="卡片、內容、操作人">
+  </label>
+  <button class="btn btn-primary" type="submit">篩選</button>
+  {% if action or selected_actor_id or q %}<a class="btn" href="{% url 'activity:log_list' %}">清除條件</a>{% endif %}
+</form>
+
+{% if page_obj.object_list %}
+  <div class="act-table-wrap">
+    <table class="act-table">
+      <thead>
+        <tr>
+          <th>時間</th>
+          <th>操作類型</th>
+          <th>卡片</th>
+          <th>內容</th>
+          <th>操作人</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in page_obj %}
+          <tr>
+            <td class="small muted" style="white-space: nowrap;">{{ log.created_at|date:"Y/m/d H:i" }}</td>
+            <td><span class="badge badge-{{ log.action }}">{{ log.get_action_display }}</span></td>
+            <td>{{ log.card_display }}</td>
+            <td>{% if log.detail %}{{ log.detail|linebreaksbr }}{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td>{% if log.actor %}{{ log.actor.get_username }}{% else %}<span class="muted">系統</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'activity/_pagination.html' %}
+{% else %}
+  <div class="empty-state">
+    <p>目前沒有符合條件的操作紀錄。</p>
+    <a class="btn btn-primary" href="{% url 'activity:log_create' %}">＋ 新增紀錄</a>
+  </div>
+{% endif %}
+{% endblock %}
