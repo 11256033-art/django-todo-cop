@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ board.name }}{% endblock %}
+{% block extra_css %}
+<style>
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:.5rem; }
+  .btn { display:inline-block; padding:.4rem .8rem; border:0; border-radius:4px; background:#0079bf; color:#fff; text-decoration:none; cursor:pointer; font-size:.9rem; }
+  .btn.secondary { background:#dfe1e6; color:#172b4d; }
+  .btn.danger { background:#c9372c; }
+  .btn.small { padding:.15rem .5rem; font-size:.8rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; }
+  .panel { background:#fff; border-radius:6px; padding:1rem; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .columns { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; align-items:start; }
+  .column { background:#ebecf0; border-radius:6px; padding:.75rem; }
+  .column h2 { font-size:1rem; margin:0 0 .75rem; display:flex; justify-content:space-between; align-items:center; }
+  .card { background:#fff; border-radius:4px; padding:.6rem; margin-bottom:.6rem; box-shadow:0 1px 1px rgba(0,0,0,.2); }
+  .card h3 { margin:0 0 .3rem; font-size:.95rem; }
+  .card p { margin:0 0 .5rem; font-size:.85rem; color:#5e6c84; white-space:pre-wrap; }
+  .card .actions { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; }
+  .card form { display:inline; margin:0; }
+  form.stack p { margin:0 0 .8rem; }
+  form.stack input[type=text], form.stack textarea, form.stack select { width:100%; padding:.4rem; font:inherit; }
+  .errorlist { color:#c9372c; margin:0; padding-left:1rem; }
+  .muted { color:#5e6c84; }
+  @media (max-width:700px){ .columns{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div><h1 style="margin:0">{{ board.name }}</h1><span class="muted">{{ board.description }}</span></div>
+  <div>
+    <a class="btn secondary" href="{% url 'boards:index' %}">← 返回</a>
+    <a class="btn secondary" href="{% url 'boards:update' board.pk %}">編輯看板</a>
+    <a class="btn danger" href="{% url 'boards:delete' board.pk %}">刪除看板</a>
+  </div>
+</div>
+<div class="columns">
+  {% for col in columns %}
+  <section class="column">
+    <h2>{{ col.label }} ({{ col.cards|length }})
+      <a class="btn small" href="{% url 'boards:card_create' board.pk %}?status={{ col.value }}">＋</a></h2>
+    {% for card in col.cards %}
+    <article class="card">
+      <h3>{{ card.title }}</h3>
+      {% if card.description %}<p>{{ card.description }}</p>{% endif %}
+      <div class="actions">
+        {% for value, label in card.Status.choices %}{% if value != card.status %}
+        <form method="post" action="{% url 'boards:card_move' card.pk %}">
+          {% csrf_token %}<input type="hidden" name="status" value="{{ value }}">
+          <button class="btn small secondary" type="submit">→ {{ label }}</button>
+        </form>
+        {% endif %}{% endfor %}
+        <a class="btn small secondary" href="{% url 'boards:card_update' card.pk %}">編輯</a>
+        <a class="btn small danger" href="{% url 'boards:card_delete' card.pk %}">刪除</a>
+      </div>
+    </article>
+    {% empty %}<p class="muted">沒有卡片</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
