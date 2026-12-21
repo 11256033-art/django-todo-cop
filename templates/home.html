@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>簡易待辦看板</h1>
+<p>專案骨架已就緒，請從上方導覽列進入各模組。</p>
+<ul>
+  <li><a href="{% url 'boards:index' %}">看板（益）</a></li>
+  <li><a href="{% url 'labels:index' %}">標籤與搜尋（宇）</a></li>
+  <li><a href="{% url 'activity:index' %}">指派與紀錄（鋼鐵人）</a></li>
+</ul>
+{% endblock %}
