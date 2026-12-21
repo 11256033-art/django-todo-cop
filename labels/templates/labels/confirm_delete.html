@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}刪除標籤{% endblock %}
+{% block content %}
+<h1>刪除標籤</h1>
+<p>確定要刪除「{{ label.name }}」嗎？此操作無法復原。</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit">確認刪除</button>
+  <a href="{% url 'labels:index' %}">取消</a>
+</form>
+{% endblock %}
