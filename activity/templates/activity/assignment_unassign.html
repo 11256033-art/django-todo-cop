@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}取消指派{% endblock %}
+{% block extra_css %}{% include 'activity/_style.html' %}{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>取消指派</h1>
+  <p class="act-subtitle">確定要取消以下指派嗎？取消後指派紀錄會保留，並自動寫入一筆「取消指派」操作紀錄。</p>
+
+  {% include 'activity/_messages.html' %}
+
+  <dl class="detail-list">
+    <div>
+      <dt>卡片</dt>
+      <dd>{{ assignment.card_title }} <span class="muted">(#{{ assignment.card_id }})</span></dd>
+    </div>
+    <div>
+      <dt>指派對象</dt>
+      <dd>{{ assignment.assignee.get_username }}</dd>
+    </div>
+    <div>
+      <dt>指派者</dt>
+      <dd>{% if assignment.assigned_by %}{{ assignment.assigned_by.get_username }}{% else %}系統{% endif %}</dd>
+    </div>
+    <div>
+      <dt>指派時間</dt>
+      <dd>{{ assignment.created_at|date:"Y/m/d H:i" }}</dd>
+    </div>
+    {% if assignment.note %}
+      <div>
+        <dt>備註</dt>
+        <dd>{{ assignment.note }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+
+  {% if not has_users %}
+    <div class="alert alert-info" style="margin-top: 1rem;">
+      尚無可選的操作人，請先到 <a href="{% url 'admin:index' %}">Django Admin</a> 建立使用者。
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-row" style="margin-top: 1rem;">
+      <label for="{{ form.actor.id_for_label }}">{{ form.actor.label }} <span class="req">*</span></label>
+      {{ form.actor }}
+      {{ form.actor.errors }}
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger" type="submit">確認取消指派</button>
+      <a class="btn" href="{% url 'activity:assignment_list' %}">返回列表</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
